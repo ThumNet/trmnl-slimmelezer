@@ -23,11 +23,11 @@ const TEST_CFG: CollectorConfig = {
   dbPath: ":memory:",
   port: 0,
   sensors: {
-    inT1: "/sensor/Energy%20Consumed%20Tariff%201",
-    inT2: "/sensor/Energy%20Consumed%20Tariff%202",
-    outT1: "/sensor/Energy%20Produced%20Tariff%201",
-    outT2: "/sensor/Energy%20Produced%20Tariff%202",
-    gas: "/sensor/Gas%20Consumed",
+    inT1: "/sensor/energy_consumed_tariff_1",
+    inT2: "/sensor/energy_consumed_tariff_2",
+    outT1: "/sensor/energy_produced_tariff_1",
+    outT2: "/sensor/energy_produced_tariff_2",
+    gas: "/sensor/gas_consumed",
   },
 };
 

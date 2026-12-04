@@ -9,31 +9,31 @@ interface SensorSpec {
 }
 
 const SENSORS: Record<string, SensorSpec> = {
-  "/sensor/Energy Consumed Tariff 1": {
+  "/sensor/energy_consumed_tariff_1": {
     id: "sensor-energy_consumed_tariff_1",
     base: 4120.5,
     ratePerHour: 0.35,
     unit: "kWh",
   },
-  "/sensor/Energy Consumed Tariff 2": {
+  "/sensor/energy_consumed_tariff_2": {
     id: "sensor-energy_consumed_tariff_2",
     base: 5890.2,
     ratePerHour: 0.65,
     unit: "kWh",
   },
-  "/sensor/Energy Produced Tariff 1": {
+  "/sensor/energy_produced_tariff_1": {
     id: "sensor-energy_produced_tariff_1",
     base: 1230.1,
     ratePerHour: 0.25,
     unit: "kWh",
   },
-  "/sensor/Energy Produced Tariff 2": {
+  "/sensor/energy_produced_tariff_2": {
     id: "sensor-energy_produced_tariff_2",
     base: 2450.8,
     ratePerHour: 0.55,
     unit: "kWh",
   },
-  "/sensor/Gas Consumed": {
+  "/sensor/gas_consumed": {
     id: "sensor-gas_consumed",
     base: 3210.4,
     ratePerHour: 0.2,

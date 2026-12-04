@@ -13,7 +13,7 @@ Displays:
 ```text
 ┌─────────────────────┐      HTTP :80 (60s)      ┌──────────────────────────┐
 │  SlimmeLezer (P1)   │ ◄─────────────────────── │  slim-collector (Bun)    │
-│  ESPHome REST API   │  /sensor/Energy ...      │  SQLite (WAL, 35d prune) │
+│  ESPHome REST API   │  /sensor/energy_...      │  SQLite (WAL, 35d prune) │
 └─────────────────────┘                          └────────────┬─────────────┘
                                                               │ GET /api/trmnl
                                                               ▼
@@ -50,6 +50,32 @@ All time-series aggregation, DST handling, gap detection, and bar height pre-sca
 
 > **Note:** On first boot, the collector displays `COLLECTING N/24h` as hourly buckets fill in over the first 24 hours.
 
+## Deploy with Arcane (GHCR)
+
+Pre-built multi-arch (`linux/amd64`, `linux/arm64`) images are published automatically to GitHub Container Registry. In Arcane (or any Docker Compose host), create a stack with:
+
+```yaml
+services:
+  slim-collector:
+    image: ghcr.io/thumnet/trmnl-slimmelezer:latest
+    container_name: slim-collector
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - slim_data:/data
+    environment:
+      SLIMMELEZER_URL: "http://<slimmelezer-lan-ip>"
+      TZ_DISPLAY: "Europe/Amsterdam"
+
+volumes:
+  slim_data:
+```
+
+Replace `<slimmelezer-lan-ip>` with your SlimmeLezer's static LAN IP address, then deploy the stack and verify `http://<docker-host>:8080/health`.
+
+> **Note:** After the first GitHub Actions publish, confirm the GHCR package visibility is set to **Public** in GitHub Packages so Arcane can pull the image without registry credentials.
+
 ## Installing in Kuroshiro
 
 ### Option A: Add a Plugin → GitHub (recommended)
@@ -81,11 +107,13 @@ Zip the `src/` directory (`settings.yml` and `full.liquid`) and upload it via **
 | `DB_PATH` | `/data/slim.db` | SQLite database path inside the container |
 | `PORT` | `8080` | HTTP listen port inside the container |
 | `COLLECTOR_PORT` | `8080` | Host port mapped by `docker-compose.yml` |
-| `SENSOR_IN_T1` | `/sensor/Energy%20Consumed%20Tariff%201` | Override path for electricity consumed tariff 1 |
-| `SENSOR_IN_T2` | `/sensor/Energy%20Consumed%20Tariff%202` | Override path for electricity consumed tariff 2 |
-| `SENSOR_OUT_T1` | `/sensor/Energy%20Produced%20Tariff%201` | Override path for electricity returned tariff 1 |
-| `SENSOR_OUT_T2` | `/sensor/Energy%20Produced%20Tariff%202` | Override path for electricity returned tariff 2 |
-| `SENSOR_GAS` | `/sensor/Gas%20Consumed` | Override path for gas consumed (`m³`) |
+| `SENSOR_IN_T1` | `/sensor/energy_consumed_tariff_1` | Override path for electricity consumed tariff 1 |
+| `SENSOR_IN_T2` | `/sensor/energy_consumed_tariff_2` | Override path for electricity consumed tariff 2 |
+| `SENSOR_OUT_T1` | `/sensor/energy_produced_tariff_1` | Override path for electricity returned tariff 1 |
+| `SENSOR_OUT_T2` | `/sensor/energy_produced_tariff_2` | Override path for electricity returned tariff 2 |
+| `SENSOR_GAS` | `/sensor/gas_consumed` | Override path for gas consumed (`m³`) |
+
+> **Tip:** Newer ESPHome firmware that exposes URL-encoded display names (e.g. `/sensor/Energy%20Consumed%20Tariff%201`) can be supported by overriding the `SENSOR_*` variables above.
 
 ## Known Limitations
 

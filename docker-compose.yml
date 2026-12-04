@@ -1,5 +1,6 @@
 services:
   slim-collector:
+    image: ghcr.io/thumnet/trmnl-slimmelezer:latest
     build: ./collector
     container_name: slim-collector
     restart: unless-stopped
@@ -13,7 +14,7 @@ services:
       TZ_DISPLAY: "${TZ_DISPLAY:-Europe/Amsterdam}"
       MAX_GAP_SEC: "${MAX_GAP_SEC:-300}"
       STALE_MIN: "${STALE_MIN:-10}"
-      DB_PATH: /data/slim.db
+      DB_PATH: ${DB_PATH:-/data/slim.db}
       PORT: "8080"
       SENSOR_IN_T1: "${SENSOR_IN_T1:-}"
       SENSOR_IN_T2: "${SENSOR_IN_T2:-}"

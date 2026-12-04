@@ -1,0 +1,61 @@
+{
+  "v": 1,
+  "generated_at": "2026-05-15T16:42:00.000Z",
+  "tz": "Europe/Amsterdam",
+  "status": "ok",
+  "last_reading_age_min": 1,
+  "updated_label": "18:42",
+  "chart": {
+    "w": 760,
+    "h_elec": 150,
+    "h_gas": 90,
+    "bar_w": 28,
+    "gap_px": 3,
+    "elec_max": 2.5,
+    "elec_unit": "kWh",
+    "gas_max": 1.0,
+    "gas_unit": "m³"
+  },
+  "hours": [
+    { "label": "19", "state": "ok", "in": 1.2, "out": 0.1, "gas": 0.45, "h_in": 36, "h_out": 3, "h_gas": 41 },
+    { "label": "20", "state": "ok", "in": 0.85, "out": 0.0, "gas": 0.3, "h_in": 26, "h_out": 0, "h_gas": 27 },
+    { "label": "21", "state": "ok", "in": 0.65, "out": 0.0, "gas": 0.2, "h_in": 20, "h_out": 0, "h_gas": 18 },
+    { "label": "22", "state": "ok", "in": 0.5, "out": 0.0, "gas": 0.1, "h_in": 15, "h_out": 0, "h_gas": 9 },
+    { "label": "23", "state": "ok", "in": 0.35, "out": 0.0, "gas": 0.0, "h_in": 11, "h_out": 0, "h_gas": 0 },
+    { "label": "00", "state": "ok", "in": 0.25, "out": 0.0, "gas": 0.0, "h_in": 8, "h_out": 0, "h_gas": 0 },
+    { "label": "01", "state": "ok", "in": 0.2, "out": 0.0, "gas": 0.0, "h_in": 6, "h_out": 0, "h_gas": 0 },
+    { "label": "02", "state": "ok", "in": 0.2, "out": 0.0, "gas": 0.0, "h_in": 6, "h_out": 0, "h_gas": 0 },
+    { "label": "03", "state": "ok", "in": 0.2, "out": 0.0, "gas": 0.0, "h_in": 6, "h_out": 0, "h_gas": 0 },
+    { "label": "04", "state": "ok", "in": 0.2, "out": 0.0, "gas": 0.0, "h_in": 6, "h_out": 0, "h_gas": 0 },
+    { "label": "05", "state": "ok", "in": 0.25, "out": 0.0, "gas": 0.15, "h_in": 8, "h_out": 0, "h_gas": 14 },
+    { "label": "06", "state": "ok", "in": 0.45, "out": 0.0, "gas": 0.75, "h_in": 14, "h_out": 0, "h_gas": 68 },
+    { "label": "07", "state": "ok", "in": 0.9, "out": 0.05, "gas": 0.85, "h_in": 27, "h_out": 2, "h_gas": 77 },
+    { "label": "08", "state": "ok", "in": 0.7, "out": 0.25, "gas": 0.4, "h_in": 21, "h_out": 8, "h_gas": 36 },
+    { "label": "09", "state": "gap", "in": null, "out": null, "gas": null, "h_in": 0, "h_out": 0, "h_gas": 0 },
+    { "label": "10", "state": "gap", "in": null, "out": null, "gas": null, "h_in": 0, "h_out": 0, "h_gas": 0 },
+    { "label": "11", "state": "gap", "in": null, "out": null, "gas": null, "h_in": 0, "h_out": 0, "h_gas": 0 },
+    { "label": "12", "state": "ok", "in": 0.1, "out": 2.1, "gas": 0.0, "h_in": 3, "h_out": 63, "h_gas": 0 },
+    { "label": "13", "state": "ok", "in": 0.15, "out": 2.3, "gas": 0.0, "h_in": 5, "h_out": 69, "h_gas": 0 },
+    { "label": "14", "state": "ok", "in": 0.15, "out": 2.05, "gas": 0.0, "h_in": 5, "h_out": 62, "h_gas": 0 },
+    { "label": "15", "state": "ok", "in": 0.2, "out": 1.55, "gas": 0.0, "h_in": 6, "h_out": 47, "h_gas": 0 },
+    { "label": "16", "state": "ok", "in": 0.4, "out": 0.95, "gas": 0.05, "h_in": 12, "h_out": 29, "h_gas": 5 },
+    { "label": "17", "state": "ok", "in": 1.35, "out": 0.35, "gas": 0.55, "h_in": 41, "h_out": 11, "h_gas": 50 },
+    { "label": "18", "state": "partial", "in": 1.1, "out": 0.1, "gas": 0.4, "h_in": 33, "h_out": 3, "h_gas": 36 }
+  ],
+  "today": {
+    "in": 6.8,
+    "out": 9.7,
+    "net": -2.9,
+    "gas": 3.15,
+    "complete": false
+  },
+  "yesterday": {
+    "in": 10.85,
+    "out": 11.4,
+    "net": -0.55,
+    "gas": 4.15,
+    "complete": true
+  },
+  "coverage_hours": 21,
+  "error": null
+}

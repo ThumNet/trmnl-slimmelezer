@@ -1,0 +1,411 @@
+{% assign plugin_title = trmnl.plugin_settings.custom_fields_values.title | default: "Energy Usage" %}
+{% if plugin_title == blank %}{% assign plugin_title = "Energy Usage" %}{% endif %}
+
+{% assign chart_w = chart.w | default: 760 %}
+{% assign h_elec = chart.h_elec | default: 150 %}
+{% assign h_gas = chart.h_gas | default: 90 %}
+{% assign bar_w = chart.bar_w | default: 28 %}
+{% assign gap_px = chart.gap_px | default: 3 %}
+{% assign step = bar_w | plus: gap_px %}
+{% assign half_bar = bar_w | divided_by: 2 | round %}
+{% assign inner_bar_w = bar_w | minus: 2 %}
+{% assign mid = h_elec | divided_by: 2 | round %}
+{% assign max_out_h = mid | minus: 2 %}
+{% assign elec_max = chart.elec_max | default: 1 %}
+{% assign elec_unit = chart.elec_unit | default: "kWh" %}
+{% assign gas_max = chart.gas_max | default: 1 %}
+{% assign gas_unit = chart.gas_unit | default: "m³" %}
+{% assign gas_base = h_gas | minus: 1 %}
+{% assign gas_gap_top = h_gas | minus: 26 %}
+{% assign gas_gap_mid = h_gas | minus: 13 %}
+
+<style>
+  .slim-root {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    color: #000;
+    background: #fff;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    box-sizing: border-box;
+  }
+  .slim-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slim-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .slim-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .slim-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .slim-swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+  }
+  .slim-swatch--solid {
+    background: #000;
+    border: 1px solid #000;
+  }
+  .slim-swatch--outline {
+    background: #fff;
+    border: 1.5px solid #000;
+  }
+  .slim-swatch--dashed {
+    background: #fff;
+    border: 1.5px dashed #000;
+  }
+  .slim-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: #000;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .slim-badge--outline {
+    background: #fff;
+    color: #000;
+    border: 1.5px solid #000;
+  }
+  .slim-error-note {
+    font-size: 11px;
+    font-weight: 700;
+    border: 1.5px solid #000;
+    padding: 1px 6px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 360px;
+  }
+  .slim-chart-wrap {
+    width: 100%;
+    line-height: 0;
+  }
+  .slim-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .slim-totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+  .slim-card {
+    border: 1.5px solid #000;
+    padding: 5px 10px 6px;
+    box-sizing: border-box;
+  }
+  .slim-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid #000;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+  .slim-card-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .slim-card-flag {
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .slim-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .slim-metric-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .slim-metric-val {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .slim-metric-unit {
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .slim-titlebar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+
+<div class="layout layout--col gap--xsmall">
+  <div class="slim-root">
+    <!-- Electricity header + legend + optional error/status -->
+    <div class="slim-row">
+      <div class="slim-row" style="gap: 10px;">
+        <span class="slim-section-title">Electricity ({{ elec_unit }}) &middot; &plusmn;{{ elec_max }} {{ elec_unit }}</span>
+        <div class="slim-legend">
+          <span class="slim-legend-item"><span class="slim-swatch slim-swatch--solid"></span>Consumed</span>
+          <span class="slim-legend-item"><span class="slim-swatch slim-swatch--outline"></span>Returned (Solar)</span>
+          <span class="slim-legend-item"><span class="slim-swatch slim-swatch--dashed"></span>Current hr</span>
+          <span class="slim-legend-item"><strong>&times;</strong> Gap</span>
+        </div>
+      </div>
+      <div class="slim-row" style="gap: 6px;">
+        {% if error != blank %}
+          <span class="slim-error-note">{{ error }}</span>
+        {% endif %}
+        {% if status == "stale" %}
+          <span class="slim-badge">STALE</span>
+        {% elsif status == "starting" %}
+          <span class="slim-badge">COLLECTING {{ coverage_hours | default: 0 }}/24h</span>
+        {% elsif status == "error" %}
+          <span class="slim-badge">ERROR</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Electricity mirrored bar chart -->
+    <div class="slim-chart-wrap">
+      <svg class="slim-svg" viewBox="0 0 {{ chart_w }} {{ h_elec }}" width="{{ chart_w }}" height="{{ h_elec }}" shape-rendering="crispEdges" role="img" aria-label="Last 24 hours electricity consumption and solar return">
+        <!-- Ceiling and floor reference lines -->
+        <line x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <line x1="0" y1="{{ h_elec | minus: 1 }}" x2="{{ chart_w }}" y2="{{ h_elec | minus: 1 }}" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <!-- Zero midline -->
+        <line x1="0" y1="{{ mid }}" x2="{{ chart_w }}" y2="{{ mid }}" stroke="#000" stroke-width="1" />
+
+        <!-- Hourly electricity bars -->
+        {% for h in hours %}
+          {% assign x = forloop.index0 | times: step %}
+          {% assign x_in = x | plus: 1 %}
+          {% assign cx = x | plus: half_bar %}
+          {% assign h_in = h.h_in | default: 0 %}
+          {% assign h_out = h.h_out | default: 0 %}
+
+          {% if h.state == "ok" %}
+            {% if h_in > 0 %}
+              {% assign y_in = mid | minus: h_in %}
+              {% if y_in < 0 %}{% assign y_in = 0 %}{% endif %}
+              {% assign draw_in = mid | minus: y_in %}
+              <rect x="{{ x }}" y="{{ y_in }}" width="{{ bar_w }}" height="{{ draw_in }}" fill="#000" />
+            {% endif %}
+            {% if h_out > 0 %}
+              {% assign out_h = h_out %}
+              {% if out_h > max_out_h %}{% assign out_h = max_out_h %}{% endif %}
+              <rect x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" />
+            {% endif %}
+          {% elsif h.state == "partial" %}
+            {% if h_in > 0 %}
+              {% assign y_in = mid | minus: h_in %}
+              {% if y_in < 1 %}{% assign y_in = 1 %}{% endif %}
+              {% assign draw_in = mid | minus: y_in %}
+              <rect x="{{ x_in }}" y="{{ y_in }}" width="{{ inner_bar_w }}" height="{{ draw_in }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+            {% endif %}
+            {% if h_out > 0 %}
+              {% assign out_h = h_out %}
+              {% if out_h > max_out_h %}{% assign out_h = max_out_h %}{% endif %}
+              <rect x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+            {% endif %}
+            {% if h_in == 0 and h_out == 0 %}
+              <line x1="{{ x_in }}" y1="{{ mid | minus: 3 }}" x2="{{ x | plus: bar_w | minus: 1 }}" y2="{{ mid | minus: 3 }}" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+            {% endif %}
+          {% elsif h.state == "gap" %}
+            <line x1="{{ cx }}" y1="{{ mid | minus: 18 }}" x2="{{ cx }}" y2="{{ mid | plus: 18 }}" stroke="#000" stroke-width="1" stroke-dasharray="2,2" />
+            <rect x="{{ cx | minus: 5 }}" y="{{ mid | minus: 5 }}" width="10" height="10" fill="#fff" />
+            <line x1="{{ cx | minus: 4 }}" y1="{{ mid | minus: 4 }}" x2="{{ cx | plus: 4 }}" y2="{{ mid | plus: 4 }}" stroke="#000" stroke-width="1.5" />
+            <line x1="{{ cx | plus: 4 }}" y1="{{ mid | minus: 4 }}" x2="{{ cx | minus: 4 }}" y2="{{ mid | plus: 4 }}" stroke="#000" stroke-width="1.5" />
+          {% else %}
+            <rect x="{{ cx | minus: 1 }}" y="{{ mid | minus: 1 }}" width="2" height="2" fill="#000" />
+          {% endif %}
+        {% endfor %}
+      </svg>
+    </div>
+
+    <!-- Shared X-axis hour labels (every 3rd hour, last bar, and DST repeated hours) -->
+    <div class="slim-chart-wrap">
+      <svg class="slim-svg" viewBox="0 0 {{ chart_w }} 14" width="{{ chart_w }}" height="14" shape-rendering="crispEdges" aria-hidden="true">
+        {% for h in hours %}
+          {% assign mod3 = forloop.index0 | modulo: 3 %}
+          {% assign is_dst = false %}
+          {% if h.label contains 'a' or h.label contains 'b' %}
+            {% assign is_dst = true %}
+          {% endif %}
+          {% assign adj_dst = false %}
+          {% unless forloop.first %}
+            {% assign prev_idx = forloop.index0 | minus: 1 %}
+            {% assign prev_label = hours[prev_idx].label %}
+            {% if prev_label contains 'a' or prev_label contains 'b' %}
+              {% assign adj_dst = true %}
+            {% endif %}
+          {% endunless %}
+          {% unless forloop.last %}
+            {% assign next_idx = forloop.index0 | plus: 1 %}
+            {% assign next_label = hours[next_idx].label %}
+            {% if next_label contains 'a' or next_label contains 'b' %}
+              {% assign adj_dst = true %}
+            {% endif %}
+          {% endunless %}
+          {% assign show_label = false %}
+          {% if is_dst or forloop.last %}
+            {% assign show_label = true %}
+          {% elsif mod3 == 0 and adj_dst == false %}
+            {% assign show_label = true %}
+          {% endif %}
+          {% if show_label %}
+            {% assign x = forloop.index0 | times: step %}
+            {% assign cx = x | plus: half_bar %}
+            <text x="{{ cx }}" y="11" text-anchor="middle" font-size="{% if is_dst %}9{% else %}10{% endif %}" font-weight="700" fill="#000" shape-rendering="auto">{{ h.label }}</text>
+          {% endif %}
+        {% endfor %}
+      </svg>
+    </div>
+
+    <!-- Gas section header -->
+    <div class="slim-row">
+      <span class="slim-section-title">Gas ({{ gas_unit }}) &middot; scale {{ gas_max }} {{ gas_unit }}</span>
+      <span class="slim-card-flag">Max {{ gas_max }} {{ gas_unit }}/h</span>
+    </div>
+
+    <!-- Gas bar chart -->
+    <div class="slim-chart-wrap">
+      <svg class="slim-svg" viewBox="0 0 {{ chart_w }} {{ h_gas }}" width="{{ chart_w }}" height="{{ h_gas }}" shape-rendering="crispEdges" role="img" aria-label="Last 24 hours gas consumption">
+        <!-- Ceiling and baseline -->
+        <line x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <line x1="0" y1="{{ gas_base }}" x2="{{ chart_w }}" y2="{{ gas_base }}" stroke="#000" stroke-width="1" />
+
+        <!-- Hourly gas bars -->
+        {% for h in hours %}
+          {% assign x = forloop.index0 | times: step %}
+          {% assign x_in = x | plus: 1 %}
+          {% assign cx = x | plus: half_bar %}
+          {% assign h_gas_val = h.h_gas | default: 0 %}
+
+          {% if h.state == "ok" %}
+            {% if h_gas_val > 0 %}
+              {% assign y_gas = gas_base | minus: h_gas_val %}
+              {% if y_gas < 1 %}{% assign y_gas = 1 %}{% endif %}
+              {% assign draw_h = gas_base | minus: y_gas %}
+              <rect x="{{ x }}" y="{{ y_gas }}" width="{{ bar_w }}" height="{{ draw_h }}" fill="#000" />
+            {% endif %}
+          {% elsif h.state == "partial" %}
+            {% if h_gas_val > 0 %}
+              {% assign y_gas = gas_base | minus: h_gas_val %}
+              {% if y_gas < 1 %}{% assign y_gas = 1 %}{% endif %}
+              {% assign draw_h = gas_base | minus: y_gas %}
+              <rect x="{{ x_in }}" y="{{ y_gas }}" width="{{ inner_bar_w }}" height="{{ draw_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+            {% else %}
+              <line x1="{{ x_in }}" y1="{{ gas_base | minus: 2 }}" x2="{{ x | plus: bar_w | minus: 1 }}" y2="{{ gas_base | minus: 2 }}" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+            {% endif %}
+          {% elsif h.state == "gap" %}
+            <line x1="{{ cx }}" y1="{{ gas_gap_top }}" x2="{{ cx }}" y2="{{ gas_base | minus: 1 }}" stroke="#000" stroke-width="1" stroke-dasharray="2,2" />
+            <rect x="{{ cx | minus: 5 }}" y="{{ gas_gap_mid | minus: 5 }}" width="10" height="10" fill="#fff" />
+            <line x1="{{ cx | minus: 4 }}" y1="{{ gas_gap_mid | minus: 4 }}" x2="{{ cx | plus: 4 }}" y2="{{ gas_gap_mid | plus: 4 }}" stroke="#000" stroke-width="1.5" />
+            <line x1="{{ cx | plus: 4 }}" y1="{{ gas_gap_mid | minus: 4 }}" x2="{{ cx | minus: 4 }}" y2="{{ gas_gap_mid | plus: 4 }}" stroke="#000" stroke-width="1.5" />
+          {% else %}
+            <rect x="{{ cx | minus: 1 }}" y="{{ gas_base | minus: 3 }}" width="2" height="2" fill="#000" />
+          {% endif %}
+        {% endfor %}
+      </svg>
+    </div>
+
+    <!-- Daily Totals Strip -->
+    {% assign today_net = today.net | default: 0 %}
+    {% assign yesterday_net = yesterday.net | default: 0 %}
+    <div class="slim-totals">
+      <div class="slim-card">
+        <div class="slim-card-head">
+          <span class="slim-card-title">Today{% if today.complete == false %}*{% endif %}</span>
+          <span class="slim-card-flag">{% if today.complete == false %}so far / incomplete{% else %}complete{% endif %}</span>
+        </div>
+        <div class="slim-metrics">
+          <div>
+            <div class="slim-metric-label">In</div>
+            <div class="slim-metric-val">{{ today.in | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Out</div>
+            <div class="slim-metric-val">{{ today.out | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Net</div>
+            <div class="slim-metric-val">{% if today_net > 0 %}+{% endif %}{{ today_net | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Gas</div>
+            <div class="slim-metric-val">{{ today.gas | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ gas_unit }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slim-card">
+        <div class="slim-card-head">
+          <span class="slim-card-title">Yesterday{% if yesterday.complete == false %}*{% endif %}</span>
+          <span class="slim-card-flag">{% if yesterday.complete == false %}incomplete*{% else %}complete{% endif %}</span>
+        </div>
+        <div class="slim-metrics">
+          <div>
+            <div class="slim-metric-label">In</div>
+            <div class="slim-metric-val">{{ yesterday.in | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Out</div>
+            <div class="slim-metric-val">{{ yesterday.out | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Net</div>
+            <div class="slim-metric-val">{% if yesterday_net > 0 %}+{% endif %}{{ yesterday_net | round: 2 }} <span class="slim-metric-unit">{{ elec_unit }}</span></div>
+          </div>
+          <div>
+            <div class="slim-metric-label">Gas</div>
+            <div class="slim-metric-val">{{ yesterday.gas | default: 0 | round: 2 }} <span class="slim-metric-unit">{{ gas_unit }}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <span class="title">{{ plugin_title }}</span>
+  <span class="instance slim-titlebar-status">
+    {% if status == "stale" %}
+      <span class="slim-badge">STALE</span>
+    {% elsif status == "starting" %}
+      <span class="slim-badge slim-badge--outline">COLLECTING {{ coverage_hours | default: 0 }}/24h</span>
+    {% elsif status == "error" %}
+      <span class="slim-badge">ERROR</span>
+    {% endif %}
+    <span>SlimmeLezer &middot; Updated {{ updated_label | default: "--:--" }}</span>
+  </span>
+</div>

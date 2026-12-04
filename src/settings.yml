@@ -1,0 +1,19 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+polling_url: http://slim-collector:8080/api/trmnl
+polling_headers: ''
+polling_body: ''
+id: slimmelezer-energy
+custom_fields:
+  - keyname: title
+    field_type: string
+    name: Display Title
+    description: Optional title shown in the plugin title bar.
+    default: Energy Usage
+    optional: true
+name: SlimmeLezer Energy
+refresh_interval: 15

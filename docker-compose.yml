@@ -1,0 +1,57 @@
+services:
+  slim-collector:
+    build: ./collector
+    container_name: slim-collector
+    restart: unless-stopped
+    ports:
+      - "${COLLECTOR_PORT:-8080}:8080"
+    volumes:
+      - slim_data:/data
+    environment:
+      SLIMMELEZER_URL: "${SLIMMELEZER_URL:-http://slimmelezer.local}"
+      POLL_SEC: "${POLL_SEC:-60}"
+      TZ_DISPLAY: "${TZ_DISPLAY:-Europe/Amsterdam}"
+      MAX_GAP_SEC: "${MAX_GAP_SEC:-300}"
+      STALE_MIN: "${STALE_MIN:-10}"
+      DB_PATH: /data/slim.db
+      PORT: "8080"
+      SENSOR_IN_T1: "${SENSOR_IN_T1:-}"
+      SENSOR_IN_T2: "${SENSOR_IN_T2:-}"
+      SENSOR_OUT_T1: "${SENSOR_OUT_T1:-}"
+      SENSOR_OUT_T2: "${SENSOR_OUT_T2:-}"
+      SENSOR_GAS: "${SENSOR_GAS:-}"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          'fetch("http://127.0.0.1:8080/health").then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    # To let Kuroshiro reach this container by hostname (`http://slim-collector:8080/api/trmnl`),
+    # attach `slim-collector` to your existing Kuroshiro Docker network:
+    # networks:
+    #   - default
+    #   - kuroshiro
+
+  # Local smoke-test stub serving synthetic SlimmeLezer sensor JSON on :8081.
+  # Run with: SLIMMELEZER_URL=http://fake-slimmelezer:8081 docker compose --profile test up --build
+  fake-slimmelezer:
+    build: ./collector
+    profiles: ["test"]
+    command: ["bun", "run", "src/fake-slimmelezer.ts"]
+    environment:
+      PORT: "8081"
+    ports:
+      - "8081:8081"
+
+volumes:
+  slim_data:
+
+# networks:
+#   kuroshiro:
+#     external: true

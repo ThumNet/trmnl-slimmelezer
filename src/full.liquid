@@ -21,6 +21,12 @@
 
 <style>
   .slim-root {
+    --slim-solar-fill: #fff;
+    --slim-partial-fill: #fff;
+    --slim-gas-fill: #000;
+    --slim-ref-line: #000;
+    --slim-card-head-border: #000;
+    --slim-muted: #000;
     width: 100%;
     height: 100%;
     display: flex;
@@ -31,6 +37,17 @@
     background: #fff;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     box-sizing: border-box;
+  }
+  /* 2-bit (4 grays: #000, #555, #aaa, #fff) and 4-bit grayscale enhancements.
+     1-bit devices keep pure high-contrast black & white above. */
+  .screen--2bit .slim-root,
+  .screen--4bit .slim-root {
+    --slim-solar-fill: #aaa;
+    --slim-partial-fill: #aaa;
+    --slim-gas-fill: #555;
+    --slim-ref-line: #aaa;
+    --slim-card-head-border: #aaa;
+    --slim-muted: #555;
   }
   .slim-row {
     display: flex;
@@ -69,11 +86,11 @@
     border: 1px solid #000;
   }
   .slim-swatch--outline {
-    background: #fff;
+    background: var(--slim-solar-fill);
     border: 1.5px solid #000;
   }
   .slim-swatch--dashed {
-    background: #fff;
+    background: var(--slim-partial-fill);
     border: 1.5px dashed #000;
   }
   .slim-badge {
@@ -127,7 +144,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid var(--slim-card-head-border);
     padding-bottom: 3px;
     margin-bottom: 5px;
   }
@@ -140,6 +157,7 @@
   .slim-card-flag {
     font-size: 10px;
     font-weight: 700;
+    color: var(--slim-muted);
   }
   .slim-metrics {
     display: grid;
@@ -151,6 +169,7 @@
     font-weight: 600;
     text-transform: uppercase;
     line-height: 1.1;
+    color: var(--slim-muted);
   }
   .slim-metric-val {
     font-size: 14px;
@@ -161,6 +180,19 @@
   .slim-metric-unit {
     font-size: 10px;
     font-weight: 600;
+    color: var(--slim-muted);
+  }
+  .slim-bar-solar {
+    fill: var(--slim-solar-fill);
+  }
+  .slim-bar-partial {
+    fill: var(--slim-partial-fill);
+  }
+  .slim-bar-gas {
+    fill: var(--slim-gas-fill);
+  }
+  .slim-ref-line {
+    stroke: var(--slim-ref-line);
   }
   .slim-titlebar-status {
     display: inline-flex;
@@ -200,8 +232,8 @@
     <div class="slim-chart-wrap">
       <svg class="slim-svg" viewBox="0 0 {{ chart_w }} {{ h_elec }}" width="{{ chart_w }}" height="{{ h_elec }}" shape-rendering="crispEdges" role="img" aria-label="Last 24 hours electricity consumption and solar return">
         <!-- Ceiling and floor reference lines -->
-        <line x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
-        <line x1="0" y1="{{ h_elec | minus: 1 }}" x2="{{ chart_w }}" y2="{{ h_elec | minus: 1 }}" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <line class="slim-ref-line" x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <line class="slim-ref-line" x1="0" y1="{{ h_elec | minus: 1 }}" x2="{{ chart_w }}" y2="{{ h_elec | minus: 1 }}" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
         <!-- Zero midline -->
         <line x1="0" y1="{{ mid }}" x2="{{ chart_w }}" y2="{{ mid }}" stroke="#000" stroke-width="1" />
 
@@ -223,19 +255,19 @@
             {% if h_out > 0 %}
               {% assign out_h = h_out %}
               {% if out_h > max_out_h %}{% assign out_h = max_out_h %}{% endif %}
-              <rect x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" />
+              <rect class="slim-bar-solar" x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" />
             {% endif %}
           {% elsif h.state == "partial" %}
             {% if h_in > 0 %}
               {% assign y_in = mid | minus: h_in %}
               {% if y_in < 1 %}{% assign y_in = 1 %}{% endif %}
               {% assign draw_in = mid | minus: y_in %}
-              <rect x="{{ x_in }}" y="{{ y_in }}" width="{{ inner_bar_w }}" height="{{ draw_in }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+              <rect class="slim-bar-partial" x="{{ x_in }}" y="{{ y_in }}" width="{{ inner_bar_w }}" height="{{ draw_in }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
             {% endif %}
             {% if h_out > 0 %}
               {% assign out_h = h_out %}
               {% if out_h > max_out_h %}{% assign out_h = max_out_h %}{% endif %}
-              <rect x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+              <rect class="slim-bar-partial" x="{{ x_in }}" y="{{ mid | plus: 1 }}" width="{{ inner_bar_w }}" height="{{ out_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
             {% endif %}
             {% if h_in == 0 and h_out == 0 %}
               <line x1="{{ x_in }}" y1="{{ mid | minus: 3 }}" x2="{{ x | plus: bar_w | minus: 1 }}" y2="{{ mid | minus: 3 }}" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
@@ -301,7 +333,7 @@
     <div class="slim-chart-wrap">
       <svg class="slim-svg" viewBox="0 0 {{ chart_w }} {{ h_gas }}" width="{{ chart_w }}" height="{{ h_gas }}" shape-rendering="crispEdges" role="img" aria-label="Last 24 hours gas consumption">
         <!-- Ceiling and baseline -->
-        <line x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
+        <line class="slim-ref-line" x1="0" y1="1" x2="{{ chart_w }}" y2="1" stroke="#000" stroke-width="1" stroke-dasharray="2,4" />
         <line x1="0" y1="{{ gas_base }}" x2="{{ chart_w }}" y2="{{ gas_base }}" stroke="#000" stroke-width="1" />
 
         <!-- Hourly gas bars -->
@@ -316,14 +348,14 @@
               {% assign y_gas = gas_base | minus: h_gas_val %}
               {% if y_gas < 1 %}{% assign y_gas = 1 %}{% endif %}
               {% assign draw_h = gas_base | minus: y_gas %}
-              <rect x="{{ x }}" y="{{ y_gas }}" width="{{ bar_w }}" height="{{ draw_h }}" fill="#000" />
+              <rect class="slim-bar-gas" x="{{ x }}" y="{{ y_gas }}" width="{{ bar_w }}" height="{{ draw_h }}" fill="#000" stroke="#000" stroke-width="1" />
             {% endif %}
           {% elsif h.state == "partial" %}
             {% if h_gas_val > 0 %}
               {% assign y_gas = gas_base | minus: h_gas_val %}
               {% if y_gas < 1 %}{% assign y_gas = 1 %}{% endif %}
               {% assign draw_h = gas_base | minus: y_gas %}
-              <rect x="{{ x_in }}" y="{{ y_gas }}" width="{{ inner_bar_w }}" height="{{ draw_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
+              <rect class="slim-bar-partial" x="{{ x_in }}" y="{{ y_gas }}" width="{{ inner_bar_w }}" height="{{ draw_h }}" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
             {% else %}
               <line x1="{{ x_in }}" y1="{{ gas_base | minus: 2 }}" x2="{{ x | plus: bar_w | minus: 1 }}" y2="{{ gas_base | minus: 2 }}" stroke="#000" stroke-width="1.5" stroke-dasharray="2,2" />
             {% endif %}

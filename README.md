@@ -1,12 +1,15 @@
 # TRMNL SlimmeLezer Energy Plugin
 
-Self-hosted [SlimmeLezer](https://www.zuidwijk.com/product/slimmelezer-plus/) (Dutch P1/DSMR smart meter) energy dashboard for **TRMNL** 800×480 1-bit e-ink displays running on **[Kuroshiro](https://github.com/usetrmnl/byos_laravel)** (or any TRMNL BYOS server).
+Self-hosted [SlimmeLezer](https://www.zuidwijk.com/product/slimmelezer-plus/) (Dutch P1/DSMR smart meter) energy dashboard for **TRMNL** 800×480 e-ink displays (1-bit, 2-bit / 4 grays, and 4-bit grayscale) running on **[Kuroshiro](https://github.com/usetrmnl/kuroshiro)** (or any TRMNL BYOS server).
+
+![TRMNL SlimmeLezer 2-bit preview](docs/preview-2bit.png)
 
 Displays:
 - **24-hour Electricity** mirrored bar chart (consumed from grid above the zero line, solar returned to grid below)
 - **24-hour Gas** bar chart (`m³`)
 - **Today** & **Yesterday** summary cards (`In`, `Out`, `Net`, `Gas`) with completeness indicators
-- Explicit **collecting**, **gap**, **stale**, and **error** states designed for crisp 1-bit e-ink rendering
+- Explicit **collecting**, **gap**, **stale**, and **error** states
+- **Bit-depth–aware rendering:** `src/full.liquid` automatically adapts to `.screen--2bit` / `.screen--4bit` devices (such as the **TRMNL OG 2-bit · 4 grays**) with solid 4-level grayscale shading (`#000`, `#555`, `#aaa`, `#fff`) while preserving pure high-contrast black & white on **1-bit** displays.
 
 ## Architecture
 
@@ -17,7 +20,7 @@ Displays:
 └─────────────────────┘                          └────────────┬─────────────┘
                                                               │ GET /api/trmnl
                                                               ▼
-┌─────────────────────┐    800×480 1-bit PNG     ┌──────────────────────────┐
+┌─────────────────────┐  800×480 1/2/4-bit PNG   ┌──────────────────────────┐
 │  TRMNL E-Ink Device │ ◄─────────────────────── │  Kuroshiro (BYOS)        │
 └─────────────────────┘                          │  src/full.liquid plugin  │
                                                  └──────────────────────────┘
